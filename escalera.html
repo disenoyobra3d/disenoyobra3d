@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escalera toallero · Diseño y Obra 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b2226;--card:#242d33;--ink:#e8ecee;--mute:#9eacb4;--blue:#6db3e0;--blue-dark:#1f5f8b;--line:#3a464e;--wood:#d9ad72;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Barlow',system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;margin:14px 0 6px;line-height:1.12;font-weight:600}
+h1{font-size:24px;margin:0}
+h2{font-size:22px;margin-top:8px}
+h3{font-size:17px;color:var(--ink);margin-top:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0}
+.hdr-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-cat{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--card);border:1px solid var(--line);color:var(--blue);white-space:nowrap}
+a.btn-back{text-decoration:none;font:600 13px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+a.btn-back:hover{border-color:var(--blue);color:var(--blue)}
+button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){border-color:var(--blue)}
+button.on{background:var(--blue);border-color:var(--blue);color:#141a1d;font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 53px)}
+#view{position:relative;height:100%;min-height:320px;touch-action:none;overflow:hidden;background:var(--bg)}
+canvas{display:block}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(36,45,51,.94);border:1px solid var(--line);padding:8px 12px;border-radius:6px;backdrop-filter:blur(6px)}
+#ex{flex:1;min-width:110px;accent-color:var(--blue);cursor:pointer}
+aside{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);flex-shrink:0}
+.tabs button{padding:8px 10px;font-weight:600;font-size:14px;text-align:center}
+#info{padding:6px 16px 26px;overflow-y:auto;flex:1}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+tr[data-c]{cursor:pointer}
+tr[data-c]:hover{background:rgba(109,179,224,.08)}
+tr.on{color:var(--blue);font-weight:600;background:rgba(109,179,224,.14)}
+.b{display:flex;height:22px;background:repeating-linear-gradient(45deg,transparent 0 4px,var(--line) 4px 6px);margin:5px 0;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.b i{background:var(--wood);color:#2b1c0c;font-style:normal;font-size:11px;font-weight:600;line-height:20px;text-align:center;border-right:2px solid var(--card);overflow:hidden;white-space:nowrap}
+small{color:var(--mute);display:block;line-height:1.4}
+ol{padding-left:20px;margin:8px 0}
+ol li{margin-bottom:6px;line-height:1.45}
+.dim-pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:13px;color:var(--blue);font-weight:600;margin:4px 0 6px}
+.note-box{background:rgba(27,34,38,.7);border-left:3px solid var(--blue);padding:8px 10px;border-radius:0 4px 4px 0;font-size:13px;color:var(--mute);margin:10px 0}
+/* Auto-Ensamble UI inside right sidebar */
+.ae-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--blue);margin-top:8px}
+.ae-seg{display:flex;gap:4px;margin:8px 0 12px}
+.ae-seg i{flex:1;height:5px;border-radius:2px;background:var(--line);transition:background .25s}
+.ae-seg i.on{background:var(--blue)}
+.ae-card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.ae-card h2{margin:0 0 6px;font-size:21px;color:var(--ink)}
+.ae-card p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
+.ae-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.ae-grid .p{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#141a1d;font-weight:600;padding:10px;font-size:15px}
+.ae-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.ae-step-btn{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;font-size:13px;white-space:normal}
+.ae-step-btn.cur{border-color:var(--blue);background:rgba(109,179,224,.14);color:var(--ink);font-weight:600}
+.ae-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11px;font-weight:700;flex-shrink:0}
+.ae-step-btn.cur .ae-num{background:var(--blue);color:#141a1d}
+.pal-row{display:flex;gap:5px;flex-wrap:wrap}
+.pal-row button{padding:5px 8px;font-size:12px}
+@media(max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:48vh minmax(0,1fr);height:calc(100dvh - 53px)}
+  #view{min-height:0}
+  aside{border-left:none;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-left">
+    <a class="btn-back" href="index.html">← Galería</a>
+    <h1 class="hdr-title">Escalera toallero</h1>
+  </div>
+  <span class="badge-cat">Listón 2×2 (41×41 mm)</span>
+</header>
+<main>
+  <div id="view">
+    <div id="bar">
+      <label for="ex" id="ex-lbl">Explosionar</label>
+      <input id="ex" type="range" min="0" max="1" step="0.01" value="0">
+      <button id="ct" class="on">Cotas</button>
+      
+    </div>
+  </div>
+  <aside>
+    <div class="tabs">
+      <button id="tab-despiece" class="on">Despiece</button>
+      <button id="tab-ensamble">Auto-Ensamble</button>
+    </div>
+    <div id="info"></div>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+
+const V=(a)=>new THREE.Vector3(...a);
+const view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;
+R.shadowMap.type=THREE.PCFSoftShadowMap;
+view.prepend(R.domElement);
+
+const sc=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,10,40000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;
+ctl.dampingFactor=0.08;
+
+sc.add(new THREE.HemisphereLight(0xffffff,0x665c52,.82));
+const sun=new THREE.DirectionalLight(0xfff5e8,.58);
+sun.position.set(1200,2800,1600);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-1800,right:1800,top:2200,bottom:-1800,near:100,far:8000});
+sun.shadow.camera.updateProjectionMatrix();
+sc.add(sun);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.ShadowMaterial({opacity:.16}));
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-1;
+floor.receiveShadow=true;
+sc.add(floor);
+
+// Procedural wood grain texture
+const cv=document.createElement('canvas');cv.width=cv.height=256;
+const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);
+for(let i=0;i<75;i++){
+  g.strokeStyle=`rgba(115,65,22,${.05+Math.random()*.2})`;
+  g.lineWidth=1+Math.random()*2;
+  const y=Math.random()*256;
+  g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+6,170,y-6,256,y);g.stroke();
+}
+const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+
+function uv(geo){
+  geo.computeBoundingBox();
+  const s=geo.boundingBox.getSize(new THREE.Vector3()).toArray();
+  const L=s.indexOf(Math.max(...s));
+  const p=geo.attributes.position,n=geo.attributes.normal,u=[];
+  for(let i=0;i<p.count;i++){
+    const a=[p.getX(i),p.getY(i),p.getZ(i)];
+    const m=[n.getX(i),n.getY(i),n.getZ(i)].map(Math.abs);
+    const f=m.indexOf(Math.max(...m));
+    const o=[0,1,2].filter(k=>k!==f&&k!==L);
+    if(f===L)u.push(a[o[0]]/60,a[o[1]]/60);
+    else u.push(a[L]/300,a[o[0]]/70);
+  }
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));
+}
+
+function makeSprite(txt,blue){
+  const c=document.createElement('canvas'),x=c.getContext('2d'),f='600 38px Barlow,sans-serif';
+  x.font=f;c.width=Math.ceil(x.measureText(txt).width)+24;c.height=54;
+  x.font=f;x.fillStyle=blue?'#1f5f8b':'#ffffff';
+  x.beginPath();
+  if(x.roundRect)x.roundRect(0,0,c.width,54,8);else x.rect(0,0,c.width,54);
+  x.fill();
+  x.fillStyle=blue?'#ffffff':'#1d2a33';
+  x.textBaseline='middle';x.fillText(txt,12,28);
+  const map=new THREE.CanvasTexture(c);map.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map,sizeAttenuation:false,depthTest:false,transparent:true}));
+  const h=14/(view.clientHeight||500);
+  s.scale.set(h*c.width/54,h,1);s.renderOrder=9;
+  return s;
+}
+
+
+const H=20.5,TH=-12*Math.PI/180,pm=[-1,1];
+let P,S,mode='despiece',aeStep=0,aePlay=false,aeT0=0,kerf=3,hi='';
+let tags=[],parts=[],screws=[],root,modelCenter=new THREE.Vector3();
+
+const bx=(c,w,h,d,x,y,z,e=[0,0,0],st=1,dl=0)=>P(c,new THREE.BoxGeometry(w,h,d).translate(x,y,z),e,st,dl);
+const prism=(pts,th=41)=>new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))),{depth:th,bevelEnabled:false}).translate(0,0,-th/2);
+const zy=pts=>prism(pts).rotateY(-Math.PI/2);
+
+const CUTS=[["A", 4, 600, "Tramos de larguero"], ["B", 4, 480, "Pelda\u00f1os"], ["C", 2, 240, "Empalmes"]];
+const STEPS=["Rebaja a media madera (20,5 mm) 120 mm de un extremo en cada tramo de 600, y el empalme de 240 en todo su largo.", "Encola sobre una superficie plana y atornilla desde la cara que mira a la pared.", "Corta los extremos a 12\u00b0 (inglete paralelo en ambos).", "Atornilla los pelda\u00f1os desde fuera y tapa las cabezas."];
+const AE_STEPS=[["Listo para armar", "10 piezas de list\u00f3n 2\u00d72 con empalme central a media madera para alcanzar 1200 mm de largo."], ["Empalme de largueros", "Los tramos A (600 mm) se unen mediante el suplemento C (240 mm) a media madera y tornillos posteriores."], ["Colocaci\u00f3n de pelda\u00f1os", "Los 4 pelda\u00f1os B (480 mm) se ubican cada 240 mm entre ambos largueros inclinados a 12\u00b0."], ["Atornillado exterior", "Tornillos laterales fijan cada pelda\u00f1o desde el exterior de los largueros."]];
+const TIP="Con solo dos listones a media madera (traslape de 120) el larguero medir\u00eda 1080 mm. Para llegar a 1200 se suma un empalme de 240 mm embutido. Es decorativa: no sirve para subirse. Pon gomas antideslizantes.";
+const TITLE="Escalera toallero";
+
+const tones=[0xe2b77c,0xcf9a5f,0xedc993,0xbd8650];
+const metalMat=new THREE.MeshStandardMaterial({color:0x8fa3b0,metalness:.55,roughness:.35,transparent:true,opacity:1});
+
+function buildModel(){
+  if(root)sc.remove(root);
+  root=new THREE.Group();
+  parts=[];screws=[];tags=[];
+  const seen={};
+  P=(c,geo,e=[0,0,0],st=1,dl=0)=>{
+    uv(geo);geo.computeBoundingBox();
+    const ctr=geo.boundingBox.getCenter(new THREE.Vector3());
+    geo.translate(-ctr.x,-ctr.y,-ctr.z);
+    const mat=new THREE.MeshStandardMaterial({
+      map:tex,
+      color:tones[(c.charCodeAt(0)-65)%4],
+      roughness:.75,
+      transparent:true,
+      opacity:1,
+      emissive:new THREE.Color(0x000000),
+      emissiveIntensity:0
+    });
+    const m=new THREE.Mesh(geo,mat);
+    m.castShadow=m.receiveShadow=true;
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),new THREE.LineBasicMaterial({color:0x4a2c12})));
+    m.position.copy(ctr);
+    root.add(m);
+    const item={m,mat,c,b:ctr,e:V(e),st,dl};
+    parts.push(item);
+    return m;
+  };
+  S=(p,d,a=0,st=1,dl=500)=>{
+    const x=new THREE.Vector3(1,0,0),pos=V(p).applyAxisAngle(x,a),dir=V(d).applyAxisAngle(x,a);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(3,3,55,10),metalMat);
+    const hd=new THREE.Mesh(new THREE.CylinderGeometry(7,3,7,12),metalMat);
+    hd.position.y=29;m.add(hd);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+    root.add(m);
+    screws.push({m,b:pos,d:dir,st,dl});
+  };
+  
+const t=Math.tan(TH),tilt=g=>g.rotateX(TH);
+for(const s of pm){
+  const x=s*260.5;
+  const q=(c,pts,e,st,dl)=>P(c,tilt(zy(pts).translate(x,0,0)),e,st,dl);
+  q('A',[[-H,-H*t],[H,H*t],[H,600],[0,600],[0,480],[-H,480]],[s*50,-60,0],1,0);
+  q('C',[[-H,480],[0,480],[0,720],[-H,720]],[s*50,0,-110],1,250);
+  q('A',[[-H,720],[0,720],[0,600],[H,600],[H,1200+H*t],[-H,1200-H*t]],[s*50,60,0],1,120);
+  for(const y of [540,660]) S([x,y,H],[0,0,1],TH,1,650);
+  for(const y of [150,390,810,1050]) S([s*281,y,0],[s,0,0],TH,3,200);
+}
+[150,390,810,1050].forEach((y,idx)=>{
+  P('B',tilt(new THREE.BoxGeometry(480,41,41).translate(0,y,0)),[0,0,70],2,idx*140);
+});
+
+  const box=new THREE.Box3().setFromObject(root);
+  modelCenter=box.getCenter(new THREE.Vector3());
+  parts.forEach(o=>{
+    o.c0=modelCenter;
+    o.m.geometry.computeBoundingBox();
+    const cutRow=CUTS.find(c=>c[0]==o.c);
+    const s=makeSprite(o.c+' '+(cutRow?cutRow[2]:''),false);
+    o.m.add(s);
+    tags.push({o:s,first:!seen[o.c]});
+    seen[o.c]=1;
+  });
+  screws.forEach(o=>o.c0=modelCenter);
+
+  // Outer blue dimension lines
+  const a=box.min,z=box.max,k=60,ln=new THREE.LineBasicMaterial({color:0x3f8fc4});
+  [[[a.x,a.y,z.z],[z.x,a.y,z.z],[0,0,k]],[[z.x,a.y,a.z],[z.x,a.y,z.z],[k,0,0]],[[a.x,a.y,z.z],[a.x,z.y,z.z],[-k,0,0]]].forEach(([p,q,off])=>{
+    const A=V(p),B=V(q),o=V(off),A2=A.clone().add(o),B2=B.clone().add(o),t=o.clone().multiplyScalar(.2),d=new THREE.Group();
+    d.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([A,A2.clone().add(t),B,B2.clone().add(t),A2,B2]),ln));
+    const s=makeSprite(Math.round(A.distanceTo(B))+' mm',true);
+    s.position.copy(A2).lerp(B2,.5);d.add(s);root.add(d);tags.push({o:d,total:true});
+  });
+  sc.add(root);
+  fit();
+}
+
+function fit(){
+  const b=new THREE.Box3().setFromObject(root),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+  const exVal=mode==='despiece'?+ex.value:0.15;
+  const d=r/Math.sin(cam.fov*Math.PI/360)/Math.min(1,cam.aspect)*(1.08+.4*exVal);
+  ctl.target.copy(c);
+  cam.position.copy(c).add(V([.65,.45,.8]).normalize().multiplyScalar(d));
+  ctl.update();
+}
+
+function pack(cuts){
+  const bins=[];
+  cuts.flatMap(c=>Array(c[1]).fill(c[2])).sort((a,b)=>b-a).forEach(l=>{
+    let b=bins.find(b=>b.u+kerf+l<=600);
+    if(b){b.u+=kerf+l;b.p.push(l)}else bins.push({u:l,p:[l]});
+  });
+  return bins;
+}
+
+function renderPanel(){
+  const info=document.getElementById('info');
+  if(mode==='despiece'){
+    const bins=pack(CUTS),k=kerf;kerf=0;const ideal=pack(CUTS).length;kerf=k;
+    const b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3());
+    info.innerHTML=`
+      <h2>${TITLE}</h2>
+      <span class="dim-pill">Alto ${Math.round(sz.y)} × ancho ${Math.round(sz.x)} × fondo ${Math.round(sz.z)} mm</span>
+      <p>${TIP}</p>
+      <h3>Lista de cortes</h3>
+      <small>Toca una fila para resaltar las piezas en el modelo 3D.</small>
+      <table>
+        <thead><tr><th>Cód.</th><th>Cant. / Medida</th><th>Pieza</th></tr></thead>
+        <tbody>
+          ${CUTS.map(c=>`<tr data-c="${c[0]}" class="${hi===c[0]?'on':''}"><td><strong>${c[0]}</strong></td><td>${c[1]} × ${c[2]} mm</td><td>${c[3]}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <h3>${bins.length} listones de 600 mm (41×41)</h3>
+      <button id="kf" class="${kerf?'on':''}">Descontar 3 mm por corte</button>
+      <p><small>Sin contar el ancho del disco serían ${ideal}. ${bins.length>ideal?'Acortar unos 3 mm las piezas que suman justo 600 puede ahorrar 1 listón.':''}</small></p>
+      ${bins.map(b=>`<div class="b">${b.p.map(l=>`<i style="width:${l/6}%">${l}</i>`).join('')}</div>`).join('')}
+      <h3>Armado paso a paso</h3>
+      <ol>${STEPS.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <div class="note-box">Antes de atornillar, haz perforación guía (Ø3 mm) y avellana. Prueba en seco antes de encolar.</div>
+    `;
+    document.getElementById('kf').onclick=()=>{kerf=kerf?0:3;renderPanel()};
+    info.querySelectorAll('tr[data-c]').forEach(r=>r.onclick=()=>{
+      hi=hi===r.dataset.c?'':r.dataset.c;
+      renderPanel();
+    });
+  }else{
+    const maxSt=AE_STEPS.length-1;
+    const [stTitle,stDesc]=AE_STEPS[aeStep];
+    info.innerHTML=`
+      <div class="ae-top">
+        <span>${aeStep===0?'Vista general':'Paso '+aeStep+' de '+maxSt}</span>
+        <span>${Math.round((aeStep/maxSt)*100)}%</span>
+      </div>
+      <div class="ae-seg">${AE_STEPS.slice(1).map((_,i)=>`<i class="${i+1<=aeStep?'on':''}"></i>`).join('')}</div>
+      <div class="ae-card">
+        <h2>${stTitle}</h2>
+        <p>${stDesc}</p>
+      </div>
+      <div class="ae-grid">
+        <button class="p" id="ae-play">${aePlay?'❚❚ Pausar':'▶ Auto-Ensamble'}</button>
+        <button id="ae-prev" ${aeStep<=0?'disabled':''}>Anterior</button>
+        <button id="ae-next" ${aeStep>=maxSt?'disabled':''}>Siguiente</button>
+        <button id="ae-reset">Reiniciar</button>
+      </div>
+      <h3>Secuencia de montaje</h3>
+      <div class="ae-list">
+        ${AE_STEPS.map((s,idx)=>`<button class="ae-step-btn ${idx===aeStep?'cur':''}" data-st="${idx}"><span class="ae-num">${idx}</span><span>${s[0]}</span></button>`).join('')}
+      </div>
+    `;
+    document.getElementById('ae-play').onclick=()=>{
+      if(!aePlay && aeStep>=maxSt){aeStep=0;aeT0=performance.now()}
+      aePlay=!aePlay;
+      if(aePlay && aeStep===0){aeStep=1;aeT0=performance.now()}
+      renderPanel();
+    };
+    document.getElementById('ae-prev').onclick=()=>{aePlay=false;aeStep=Math.max(0,aeStep-1);aeT0=performance.now();renderPanel()};
+    document.getElementById('ae-next').onclick=()=>{aePlay=false;aeStep=Math.min(maxSt,aeStep+1);aeT0=performance.now();renderPanel()};
+    document.getElementById('ae-reset').onclick=()=>{aePlay=false;aeStep=0;aeT0=performance.now();renderPanel()};
+    info.querySelectorAll('.ae-step-btn').forEach(b=>b.onclick=()=>{
+      aePlay=false;aeStep=+b.dataset.st;aeT0=performance.now();renderPanel();
+    });
+  }
+}
+
+let aeTimer=null;
+function scheduleAutoPlay(){
+  clearTimeout(aeTimer);
+  if(!aePlay)return;
+  const maxSt=AE_STEPS.length-1;
+  aeTimer=setTimeout(()=>{
+    if(!aePlay)return;
+    if(aeStep>=maxSt){aePlay=false;renderPanel()}
+    else{aeStep++;aeT0=performance.now();renderPanel();scheduleAutoPlay()}
+  },3400);
+}
+
+const tabD=document.getElementById('tab-despiece'),tabE=document.getElementById('tab-ensamble'),bar=document.getElementById('bar');
+tabD.onclick=()=>{
+  mode='despiece';aePlay=false;clearTimeout(aeTimer);
+  tabD.classList.add('on');tabE.classList.remove('on');
+  bar.style.display='flex';
+  renderPanel();
+};
+tabE.onclick=()=>{
+  mode='ensamble';hi='';aeStep=1;aePlay=true;aeT0=performance.now();
+  tabE.classList.add('on');tabD.classList.remove('on');
+  bar.style.display='none';
+  renderPanel();
+  scheduleAutoPlay();
+};
+
+const ex=document.getElementById('ex'),ct=document.getElementById('ct');
+ct.onclick=()=>ct.classList.toggle('on');
+
+function size(){
+  const w=view.clientWidth||360,h=view.clientHeight||400;
+  R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+}
+new ResizeObserver(size).observe(view);
+size();buildModel();renderPanel();
+
+let lastT=performance.now();
+const tmpV=new THREE.Vector3();
+(function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-lastT)/1000,.05);lastT=now;
+  const a=1-Math.exp(-dt*7);
+  if(mode==='despiece'){
+    const t=+ex.value;
+    const showCotas=ct.classList.contains('on');
+    parts.forEach(o=>{
+      tmpV.copy(o.b).addScaledVector(o.b.clone().sub(o.c0),.9*t).addScaledVector(o.e,t);
+      o.m.position.lerp(tmpV,a);
+      o.mat.opacity+=(1-o.mat.opacity)*a;
+      o.mat.depthWrite=true;
+      const isHi=hi && o.c===hi;
+      o.mat.emissive.setHex(isHi?0x1f5f8b:0xe0a860);
+      o.mat.emissiveIntensity+=((isHi?0.75:0)-o.mat.emissiveIntensity)*a;
+    });
+    screws.forEach(o=>{
+      o.m.visible=t>.03;
+      tmpV.copy(o.b).addScaledVector(o.b.clone().sub(o.c0),.9*t).addScaledVector(o.d,110*t-28);
+      o.m.position.lerp(tmpV,a);
+    });
+    tags.forEach(g=>g.o.visible=showCotas&&(g.total?t<.03:g.first||t>.45));
+  }else{
+    const el=now-aeT0;
+    tags.forEach(g=>g.o.visible=false);
+    parts.forEach(o=>{
+      const isGhost=aeStep===0;
+      const on=!isGhost && aeStep>=o.st && !(aeStep===o.st && el<o.dl);
+      tmpV.copy(o.b);
+      if(!on && !isGhost) tmpV.add(o.e.lengthSq()>1?o.e.clone().multiplyScalar(1.8):o.b.clone().sub(o.c0).multiplyScalar(1.1));
+      o.m.position.lerp(tmpV,a);
+      const targetOp=isGhost?0.24:(on?1:0);
+      o.mat.opacity+=(targetOp-o.mat.opacity)*Math.min(1,a*1.4);
+      o.mat.depthWrite=o.mat.opacity>0.9;
+      o.m.visible=o.mat.opacity>0.02;
+      const activeGlow=(!isGhost && on && aeStep===o.st)?0.32:0;
+      o.mat.emissive.setHex(0x6db3e0);
+      o.mat.emissiveIntensity+=(activeGlow-o.mat.emissiveIntensity)*a;
+    });
+    screws.forEach(o=>{
+      const on=aeStep>0 && aeStep>=o.st && !(aeStep===o.st && el<o.dl);
+      o.m.visible=on;
+      tmpV.copy(o.b);
+      if(!on) tmpV.addScaledVector(o.d,95);
+      o.m.position.lerp(tmpV,a);
+    });
+  }
+  ctl.update();
+  R.render(sc,cam);
+})(performance.now());
+
+</script>
+</body>
+</html>

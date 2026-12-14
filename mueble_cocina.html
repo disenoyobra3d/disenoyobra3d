@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mueble base de cocina 3D · Diseño y Obra 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b2226;--card:#242d33;--ink:#e8ecee;--mute:#9eacb4;--blue:#6db3e0;--blue-dark:#1f5f8b;--line:#3a464e;--wood:#d9ad72;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Barlow',system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;margin:14px 0 6px;line-height:1.12;font-weight:600}
+h1{font-size:24px;margin:0}
+h2{font-size:22px;margin-top:8px}
+h3{font-size:17px;color:var(--ink);margin-top:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0}
+.hdr-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-cat{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--card);border:1px solid var(--line);color:var(--blue);white-space:nowrap}
+a.btn-back{text-decoration:none;font:600 13px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+a.btn-back:hover{border-color:var(--blue);color:var(--blue)}
+button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 11px;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){border-color:var(--blue)}
+button.on{background:var(--blue);border-color:var(--blue);color:#141a1d;font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 53px)}
+#view{position:relative;height:100%;min-height:320px;touch-action:none;overflow:hidden;background:var(--bg)}
+canvas{display:block}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(36,45,51,.94);border:1px solid var(--line);padding:8px 12px;border-radius:6px;backdrop-filter:blur(6px)}
+#ex{flex:1;min-width:110px;accent-color:var(--blue);cursor:pointer}
+aside{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);flex-shrink:0}
+.tabs button{padding:8px 10px;font-weight:600;font-size:14px;text-align:center}
+#info{padding:6px 16px 26px;overflow-y:auto;flex:1}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+tr[data-c]{cursor:pointer}
+tr[data-c]:hover{background:rgba(109,179,224,.08)}
+tr.on{color:var(--blue);font-weight:600;background:rgba(109,179,224,.14)}
+.b{display:flex;height:22px;background:repeating-linear-gradient(45deg,transparent 0 4px,var(--line) 4px 6px);margin:5px 0;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.b i{background:var(--wood);color:#2b1c0c;font-style:normal;font-size:11px;font-weight:600;line-height:20px;text-align:center;border-right:2px solid var(--card);overflow:hidden;white-space:nowrap}
+small{color:var(--mute);display:block;line-height:1.4}
+ol{padding-left:20px;margin:8px 0}
+ol li{margin-bottom:6px;line-height:1.45}
+.dim-pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:13px;color:var(--blue);font-weight:600;margin:4px 0 6px}
+.note-box{background:rgba(27,34,38,.7);border-left:3px solid var(--blue);padding:8px 10px;border-radius:0 4px 4px 0;font-size:13px;color:var(--mute);margin:10px 0}
+/* Auto-Ensamble UI inside right sidebar */
+.ae-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--blue);margin-top:8px}
+.ae-seg{display:flex;gap:4px;margin:8px 0 12px}
+.ae-seg i{flex:1;height:5px;border-radius:2px;background:var(--line);transition:background .25s}
+.ae-seg i.on{background:var(--blue)}
+.ae-card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.ae-card h2{margin:0 0 6px;font-size:21px;color:var(--ink)}
+.ae-card p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
+.ae-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.ae-grid .p{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#141a1d;font-weight:600;padding:10px;font-size:15px}
+.ae-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.ae-step-btn{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;font-size:13px;white-space:normal}
+.ae-step-btn.cur{border-color:var(--blue);background:rgba(109,179,224,.14);color:var(--ink);font-weight:600}
+.ae-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11px;font-weight:700;flex-shrink:0}
+.ae-step-btn.cur .ae-num{background:var(--blue);color:#141a1d}
+.pal-row{display:flex;gap:5px;flex-wrap:wrap}
+.pal-row button{padding:5px 8px;font-size:12px}
+@media(max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:48vh minmax(0,1fr);height:calc(100dvh - 53px)}
+  #view{min-height:0}
+  aside{border-left:none;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-left">
+    <a class="btn-back" href="index.html">← Galería</a>
+    <h1 class="hdr-title">Mueble base de cocina 3D</h1>
+  </div>
+  <span class="badge-cat">Melamina 18 mm</span>
+</header>
+<main>
+  <div id="view">
+    <div id="bar">
+      <label for="ex" id="ex-lbl">Explosionar</label>
+      <input id="ex" type="range" min="0" max="1" step="0.01" value="0">
+      <button id="ct" class="on">Cotas</button>
+      
+    </div>
+  </div>
+  <aside>
+    <div class="tabs">
+      <button id="tab-despiece" class="on">Despiece</button>
+      <button id="tab-ensamble">Auto-Ensamble</button>
+    </div>
+    <div id="info"></div>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+
+const V=(a)=>new THREE.Vector3(...a);
+const view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;
+R.shadowMap.type=THREE.PCFSoftShadowMap;
+view.prepend(R.domElement);
+
+const sc=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,10,40000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;
+ctl.dampingFactor=0.08;
+
+sc.add(new THREE.HemisphereLight(0xffffff,0x665c52,.82));
+const sun=new THREE.DirectionalLight(0xfff5e8,.58);
+sun.position.set(1200,2800,1600);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-1800,right:1800,top:2200,bottom:-1800,near:100,far:8000});
+sun.shadow.camera.updateProjectionMatrix();
+sc.add(sun);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.ShadowMaterial({opacity:.16}));
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-1;
+floor.receiveShadow=true;
+sc.add(floor);
+
+// Procedural wood grain texture
+const cv=document.createElement('canvas');cv.width=cv.height=256;
+const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);
+for(let i=0;i<75;i++){
+  g.strokeStyle=`rgba(115,65,22,${.05+Math.random()*.2})`;
+  g.lineWidth=1+Math.random()*2;
+  const y=Math.random()*256;
+  g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+6,170,y-6,256,y);g.stroke();
+}
+const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+
+function uv(geo){
+  geo.computeBoundingBox();
+  const s=geo.boundingBox.getSize(new THREE.Vector3()).toArray();
+  const L=s.indexOf(Math.max(...s));
+  const p=geo.attributes.position,n=geo.attributes.normal,u=[];
+  for(let i=0;i<p.count;i++){
+    const a=[p.getX(i),p.getY(i),p.getZ(i)];
+    const m=[n.getX(i),n.getY(i),n.getZ(i)].map(Math.abs);
+    const f=m.indexOf(Math.max(...m));
+    const o=[0,1,2].filter(k=>k!==f&&k!==L);
+    if(f===L)u.push(a[o[0]]/60,a[o[1]]/60);
+    else u.push(a[L]/300,a[o[0]]/70);
+  }
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));
+}
+
+function makeSprite(txt,blue){
+  const c=document.createElement('canvas'),x=c.getContext('2d'),f='600 38px Barlow,sans-serif';
+  x.font=f;c.width=Math.ceil(x.measureText(txt).width)+24;c.height=54;
+  x.font=f;x.fillStyle=blue?'#1f5f8b':'#ffffff';
+  x.beginPath();
+  if(x.roundRect)x.roundRect(0,0,c.width,54,8);else x.rect(0,0,c.width,54);
+  x.fill();
+  x.fillStyle=blue?'#ffffff':'#1d2a33';
+  x.textBaseline='middle';x.fillText(txt,12,28);
+  const map=new THREE.CanvasTexture(c);map.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map,sizeAttenuation:false,depthTest:false,transparent:true}));
+  const h=14/(view.clientHeight||500);
+  s.scale.set(h*c.width/54,h,1);s.renderOrder=9;
+  return s;
+}
+
+
+const W=900,H=870,D=580,T=18,Hc=H-130,Dc=D-41,iw=W-2*T,zf=D/2-20,zc=-D/2+3+Dc/2,dw=(W-6)/2,dh=Hc-4,dy=102+dh/2;
+const PT=[
+  ['base','B',[iw,T,Dc],[0,109,zc],1,[0,180,0],0,0],
+  ['zoc','C',[iw,100,T],[0,50,zf-59],1,[0,-100,220],900,0],
+  ['lL','A',[T,Hc+100,Dc],[-(W-T)/2,(Hc+100)/2,zc],2,[-420,0,0],0,1],
+  ['lR','A',[T,Hc+100,Dc],[(W-T)/2,(Hc+100)/2,zc],2,[420,0,0],0,1],
+  ['amF','D',[iw,T,100],[0,100+Hc-9,-D/2+3+Dc-50],3,[0,260,0],0,0],
+  ['amB','D',[iw,T,100],[0,100+Hc-9,-D/2+53],3,[0,260,0],250,0],
+  ['fon','F',[W-4,Hc+100,3],[0,(Hc+100)/2,-D/2+1.5],4,[0,0,-380],0,2],
+  ['d0','E',[dw,dh,T],[-(dw/2+1),dy,zf-9],5,[0,0,380],0,1],
+  ['d1','E',[dw,dh,T],[dw/2+1,dy,zf-9],5,[0,0,380],200,1],
+  ['h0','H',[12,150,14],[-29,dy+dh/2-110,zf+7],5,[0,0,150],1300,3],
+  ['h1','H',[12,150,14],[29,dy+dh/2-110,zf+7],5,[0,0,150],1400,3],
+  ['top','G',[W,30,D],[0,H-15,0],6,[0,280,0],0,0]
+];
+
+const CUTS=[
+  ['A',2,'840 × 539 mm','Laterales (melamina 18 mm)'],
+  ['B',1,'864 × 539 mm','Base inferior (melamina 18 mm)'],
+  ['C',1,'864 × 100 mm','Zócalo frontal (melamina 18 mm)'],
+  ['D',2,'864 × 100 mm','Amarres superiores (melamina 18 mm)'],
+  ['E',2,'447 × 736 mm','Puertas batientes (melamina 18 mm)'],
+  ['F',1,'896 × 836 mm','Fondo trasero (MDF / Durolac 3 mm)'],
+  ['G',1,'900 × 580 mm','Cubierta postformada (30 mm)']
+];
+
+const STEPS=[
+  "Corta todas las piezas en melamina de 18 mm y pega tapacanto PVC de 0,4 o 2 mm en los frentes visibles.",
+  "Posiciona la base (B) a 100 mm del piso y fija el zócalo (C) remetido 50 mm.",
+  "Une ambos laterales (A) por fuera de la base usando tornillos soberbios 5×50 mm (2 por lado).",
+  "Fija los dos amarres superiores (D) al ras superior de los laterales.",
+  "Verifica las diagonales del casco y clava o atornilla el fondo trasero (F) de 3 mm.",
+  "Instala bisagras cazoleta de 35 mm en las puertas (E), regula holgura de 2–3 mm, monta las manillas y apoya la cubierta (G)."
+];
+
+const AE_STEPS=[
+  ['Listo para armar','Mueble base de cocina de 900 × 870 × 580 mm en melamina de 18 mm. Pulsa Auto-Ensamble o Siguiente para iniciar.'],
+  ['Base y zócalo','La base va a 100 mm del piso: es la referencia de nivel de todo el casco. El zócalo queda remetido 50 mm para que los pies no choquen con la puerta.'],
+  ['Laterales y tornillos','Entran por los costados y se atornillan desde fuera hacia la base. Al ir primero, fijan el ancho final y las uniones que más carga reciben.'],
+  ['Amarres superiores','Los dos amarres de 100 mm unen los laterales por arriba. Dan rigidez y dejan el casco a escuadra antes de poner el fondo.'],
+  ['Fondo de 3 mm','Se fija recién ahora: con el casco armado y las diagonales iguales, el fondo lo deja a plomo y a escuadra de forma definitiva.'],
+  ['Puertas y manillas','Las puertas entran con 2–3 mm de holgura perimetral para que no rocen. Las manillas van al final para no marcarlas al manipular.'],
+  ['Cubierta superior','Se apoya al último sobre laterales y amarres: queda nivelada y no estorba al atornillar el interior del casco.']
+];
+
+let mode='despiece',aeStep=0,aePlay=false,aeT0=0,hi='';
+const root=new THREE.Group();sc.add(root);
+const items=[],tags=[];
+
+const texV=tex.clone();texV.needsUpdate=true;
+const texH=tex.clone();texH.needsUpdate=true;texH.center.set(.5,.5);texH.rotation=Math.PI/2;
+
+const makeMat=(k)=>{
+  const base={transparent:true,opacity:1,emissive:new THREE.Color(0x000000),emissiveIntensity:0};
+  if(k===3)return new THREE.MeshStandardMaterial({...base,color:0xcfd6e0,roughness:.35,metalness:.55});
+  if(k===2)return new THREE.MeshStandardMaterial({...base,color:0xd9c5a3,roughness:.9});
+  return new THREE.MeshStandardMaterial({...base,map:k?texV:texH,color:0xd8ab6e,roughness:.65});
+};
+
+const edgeMat=new THREE.LineBasicMaterial({color:0x3a2410,transparent:true,opacity:.55});
+const seen={};
+PT.forEach(([id,code,s,p,st,o,dl,k])=>{
+  const geo=new THREE.BoxGeometry(...s);uv(geo);
+  const mat=makeMat(k);
+  const m=new THREE.Mesh(geo,mat);
+  m.castShadow=m.receiveShadow=true;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeMat));
+  m.position.set(...p);
+  root.add(m);
+  if(!seen[code] && code!=='H'){
+    seen[code]=1;
+    const row=CUTS.find(r=>r[0]===code);
+    const sp=makeSprite(code+' '+(row?row[2].split(' ')[0]:''),false);
+    m.add(sp);tags.push({o:sp});
+  }
+  items.push({m,mat,code,tp:V(p),o:V(o),st,dl,isScrew:false});
+});
+
+// 4 lateral screws
+const ms=makeMat(3),sh=new THREE.CylinderGeometry(3.5,3.5,50,12),hd=new THREE.CylinderGeometry(7,7,5,12);
+[[1,-150],[1,150],[-1,-150],[-1,150]].forEach(([sd,dz])=>{
+  const g=new THREE.Group(),b=new THREE.Mesh(hd,ms);
+  b.position.y=27.5;g.add(new THREE.Mesh(sh,ms),b);
+  g.rotation.z=-sd*Math.PI/2;
+  const tp=new THREE.Vector3(sd*425,109,zc+dz);
+  g.position.copy(tp);
+  root.add(g);
+  items.push({m:g,mat:ms,code:'S',tp,o:new THREE.Vector3(sd*120,0,0),st:2,dl:1200,isScrew:true});
+});
+
+// Outer blue dimensions
+const bb=new THREE.Box3().setFromObject(root);
+const a=bb.min,z=bb.max,line=new THREE.LineBasicMaterial({color:0x3f8fc4});
+[[[a.x,0,z.z],[z.x,0,z.z],[0,0,80]],[[z.x,0,a.z],[z.x,0,z.z],[80,0,0]],[[a.x,0,z.z],[a.x,z.y,z.z],[-80,0,0]]].forEach(([p,q,off])=>{
+  const A=V(p),B=V(q),A2=A.clone().add(V(off)),B2=B.clone().add(V(off)),D=new THREE.Group();
+  D.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([A,A2,B,B2,A2,B2]),line));
+  const l=makeSprite(Math.round(A.distanceTo(B))+' mm',true);
+  l.position.copy(A2).lerp(B2,.5);D.add(l);root.add(D);tags.push({o:D,dim:1});
+});
+
+function fit(){
+  const b=new THREE.Box3().setFromObject(root),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+  const d=r/Math.sin(cam.fov*Math.PI/360)/Math.min(1,cam.aspect)*1.12;
+  ctl.target.copy(c);cam.position.copy(c).add(V([.65,.45,.8]).normalize().multiplyScalar(d));ctl.update();
+}
+
+function renderPanel(){
+  const info=document.getElementById('info');
+  if(mode==='despiece'){
+    info.innerHTML=`
+      <h2>Mueble base de cocina 3D</h2>
+      <span class="dim-pill">Alto 870 × ancho 900 × fondo 580 mm</span>
+      <p>Casco modular de cocina en melamina de 18 mm con zócalo remetido 50 mm, fondo estructural de 3 mm y cubierta de 30 mm.</p>
+      <h3>Despiece general</h3>
+      <small>Toca una fila para resaltar las piezas en el modelo 3D.</small>
+      <table>
+        <thead><tr><th>Cód.</th><th>Cant.</th><th>Medidas</th><th>Pieza</th></tr></thead>
+        <tbody>
+          ${CUTS.map(c=>`<tr data-c="${c[0]}" class="${hi===c[0]?'on':''}"><td><strong>${c[0]}</strong></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <h3>Aprovechamiento de tablero (2500 × 1830 mm)</h3>
+      <p><small>Las piezas de melamina 18 mm ocupan <strong>1,72 m²</strong> (38% de 1 plancha estándar).</small></p>
+      <div class="b"><i style="width:38%">Melamina 18 mm (38%)</i></div>
+      <h3>Armado paso a paso</h3>
+      <ol>${STEPS.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <div class="note-box">Usa la pestaña <strong>Auto-Ensamble</strong> arriba para ver la animación paso a paso del armado del casco y puertas.</div>
+    `;
+    info.querySelectorAll('tr[data-c]').forEach(r=>r.onclick=()=>{
+      hi=hi===r.dataset.c?'':r.dataset.c;
+      renderPanel();
+    });
+  }else{
+    const maxSt=AE_STEPS.length-1;
+    const [stTitle,stDesc]=AE_STEPS[aeStep];
+    info.innerHTML=`
+      <div class="ae-top">
+        <span>${aeStep===0?'Vista general':'Paso '+aeStep+' de '+maxSt}</span>
+        <span>${Math.round((aeStep/maxSt)*100)}%</span>
+      </div>
+      <div class="ae-seg">${AE_STEPS.slice(1).map((_,i)=>`<i class="${i+1<=aeStep?'on':''}"></i>`).join('')}</div>
+      <div class="ae-card">
+        <h2>${stTitle}</h2>
+        <p>${stDesc}</p>
+      </div>
+      <div class="ae-grid">
+        <button class="p" id="ae-play">${aePlay?'❚❚ Pausar':'▶ Auto-Ensamble'}</button>
+        <button id="ae-prev" ${aeStep<=0?'disabled':''}>Anterior</button>
+        <button id="ae-next" ${aeStep>=maxSt?'disabled':''}>Siguiente</button>
+        <button id="ae-reset">Reiniciar</button>
+      </div>
+      <h3>Secuencia de montaje</h3>
+      <div class="ae-list">
+        ${AE_STEPS.map((s,idx)=>`<button class="ae-step-btn ${idx===aeStep?'cur':''}" data-st="${idx}"><span class="ae-num">${idx}</span><span>${s[0]}</span></button>`).join('')}
+      </div>
+    `;
+    document.getElementById('ae-play').onclick=()=>{
+      if(!aePlay && aeStep>=maxSt){aeStep=0;aeT0=performance.now()}
+      aePlay=!aePlay;
+      if(aePlay && aeStep===0){aeStep=1;aeT0=performance.now()}
+      renderPanel();
+    };
+    document.getElementById('ae-prev').onclick=()=>{aePlay=false;aeStep=Math.max(0,aeStep-1);aeT0=performance.now();renderPanel()};
+    document.getElementById('ae-next').onclick=()=>{aePlay=false;aeStep=Math.min(maxSt,aeStep+1);aeT0=performance.now();renderPanel()};
+    document.getElementById('ae-reset').onclick=()=>{aePlay=false;aeStep=0;aeT0=performance.now();renderPanel()};
+    info.querySelectorAll('.ae-step-btn').forEach(b=>b.onclick=()=>{
+      aePlay=false;aeStep=+b.dataset.st;aeT0=performance.now();renderPanel();
+    });
+  }
+}
+
+let aeTimer=null;
+function scheduleAutoPlay(){
+  clearTimeout(aeTimer);
+  if(!aePlay)return;
+  const maxSt=AE_STEPS.length-1;
+  aeTimer=setTimeout(()=>{
+    if(!aePlay)return;
+    if(aeStep>=maxSt){aePlay=false;renderPanel()}
+    else{aeStep++;aeT0=performance.now();renderPanel();scheduleAutoPlay()}
+  },4200);
+}
+
+const tabD=document.getElementById('tab-despiece'),tabE=document.getElementById('tab-ensamble'),bar=document.getElementById('bar');
+tabD.onclick=()=>{
+  mode='despiece';aePlay=false;clearTimeout(aeTimer);
+  tabD.classList.add('on');tabE.classList.remove('on');
+  bar.style.display='flex';renderPanel();
+};
+tabE.onclick=()=>{
+  mode='ensamble';hi='';aeStep=1;aePlay=true;aeT0=performance.now();
+  tabE.classList.add('on');tabD.classList.remove('on');
+  bar.style.display='none';renderPanel();scheduleAutoPlay();
+};
+
+const ex=document.getElementById('ex'),ct=document.getElementById('ct');
+ct.onclick=()=>ct.classList.toggle('on');
+
+function size(){
+  const w=view.clientWidth||360,h=view.clientHeight||400;
+  R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+}
+new ResizeObserver(size).observe(view);
+size();fit();renderPanel();
+
+let lastT=performance.now();
+const tmpV=new THREE.Vector3();
+(function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-lastT)/1000,.05);lastT=now;
+  const a=1-Math.exp(-dt*6);
+  if(mode==='despiece'){
+    const t=+ex.value;
+    const showCotas=ct.classList.contains('on');
+    tags.forEach(q=>q.o.visible=showCotas&&(!q.dim||t<.03));
+    items.forEach(it=>{
+      tmpV.copy(it.tp).addScaledVector(it.o,t);
+      it.m.position.lerp(tmpV,a);
+      it.m.visible=it.isScrew?(t>.03):true;
+      it.mat.opacity+=(1-it.mat.opacity)*a;
+      it.mat.depthWrite=true;
+      const isHi=hi && it.code===hi;
+      if(it.mat.emissive){
+        it.mat.emissive.setHex(isHi?0x1f5f8b:0x000000);
+        it.mat.emissiveIntensity+=((isHi?0.75:0)-it.mat.emissiveIntensity)*a;
+      }
+    });
+  }else{
+    const el=now-aeT0;
+    tags.forEach(q=>q.o.visible=false);
+    items.forEach(it=>{
+      const isGhost=aeStep===0 && !it.isScrew;
+      const on=!isGhost && aeStep>=it.st && !(aeStep===it.st && el<it.dl);
+      tmpV.copy(it.tp);
+      if(!on && !isGhost) tmpV.add(it.o);
+      it.m.position.lerp(tmpV,a);
+      const targetOp=isGhost?0.22:(on?1:0);
+      it.mat.opacity+=(targetOp-it.mat.opacity)*Math.min(1,a*1.4);
+      it.mat.depthWrite=it.mat.opacity>0.9;
+      it.m.visible=it.mat.opacity>0.02;
+      const activeGlow=(!isGhost && on && aeStep===it.st && !it.isScrew)?0.3:0;
+      if(it.mat.emissive){
+        it.mat.emissive.setHex(0x6db3e0);
+        it.mat.emissiveIntensity+=(activeGlow-it.mat.emissiveIntensity)*a;
+      }
+    });
+  }
+  ctl.update();
+  R.render(sc,cam);
+})(performance.now());
+
+</script>
+</body>
+</html>
