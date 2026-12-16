@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diseño y Obra 3D · Galería de Proyectos</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b2226;--card:#242d33;--ink:#e8ecee;--mute:#9eacb4;--blue:#6db3e0;--line:#3a464e;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Barlow',system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:thin;flex-shrink:0}
+nav a,nav button{font:500 14px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 12px;white-space:nowrap;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+nav a:hover,nav button:hover{border-color:var(--blue);color:var(--blue)}
+nav button.on{background:var(--blue);border-color:var(--blue);color:#141a1d;font-weight:600}
+.subbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px 12px;background:rgba(36,45,51,.85);border-bottom:1px solid var(--line);flex-shrink:0}
+.cats{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{font:500 12px 'Barlow',sans-serif;background:var(--bg);color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:4px 9px;white-space:nowrap;cursor:pointer}
+.cats button.on{background:rgba(109,179,224,.16);border-color:var(--blue);color:var(--blue);font-weight:600}
+.hint{font-size:12px;color:var(--mute);line-height:1.3}
+#stage{position:relative;width:100%;flex:1;min-height:0;touch-action:none;cursor:grab}
+#stage.hover{cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+#tooltip{position:fixed;pointer-events:none;background:rgba(36,45,51,.96);border:1px solid var(--blue);border-radius:6px;padding:8px 12px;display:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#tooltip strong{display:block;font:600 16px 'Barlow Condensed',sans-serif;color:var(--ink)}
+#tooltip span{display:block;font-size:12px;color:var(--blue);margin-top:2px}
+#tooltip small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+#drawer-btn{position:absolute;right:14px;bottom:14px;font:600 13px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#drawer-btn:hover{border-color:var(--blue);color:var(--blue)}
+#drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,92vw);background:rgba(36,45,51,.97);border-left:1px solid var(--line);padding:12px 14px 24px;overflow-y:auto;transform:translateX(100%);transition:transform .22s ease;z-index:15}
+#drawer.open{transform:translateX(0)}
+.dr-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dr-hdr h2{font:600 20px 'Barlow Condensed',sans-serif;margin:0}
+.dr-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;margin-bottom:6px;background:var(--bg);border:1px solid var(--line);border-radius:4px;text-decoration:none;color:var(--ink)}
+.dr-item:hover{border-color:var(--blue)}
+.dr-item strong{display:block;font-size:14px}
+.dr-item small{display:block;font-size:12px;color:var(--mute)}
+.dr-arrow{color:var(--blue);font-weight:700}
+</style>
+</head>
+<body>
+<nav id="topnav">
+  <button class="on" id="btn-gal">Galería</button>
+</nav>
+<div class="subbar">
+  <div class="cats" id="cats">
+    <button class="on" data-cat="all">Todos (17)</button>
+    <button data-cat="liston2">Listón 2×2 (8)</button>
+    <button data-cat="liston60">Muebles 60 cm (4)</button>
+    <button data-cat="palets">Palets 3D (4)</button>
+    <button data-cat="cocina">Cocina Melamina (1)</button>
+  </div>
+  <span class="hint">Toca o haz clic en cualquier modelo 3D para abrir su despiece y auto-ensamble</span>
+</div>
+<div id="stage">
+  <button id="drawer-btn">Ver índice (17)</button>
+  <aside id="drawer">
+    <div class="dr-hdr">
+      <h2>Todos los diseños (17)</h2>
+      <button id="dr-close" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 9px;cursor:pointer">✕</button>
+    </div>
+    <div id="dr-list"></div>
+  </aside>
+</div>
+<div id="tooltip"><strong id="tt-name"></strong><span id="tt-cat"></span><small>Clic para ver despiece y auto-ensamble →</small></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const H=20.5,TH=-12*Math.PI/180,pm=[-1,1],PI=Math.PI;
+const V=a=>new THREE.Vector3(...a);
+
+const stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;
+R.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(R.domElement);
+
+const sc=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,10,60000);
+const ctl=new THREE.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;ctl.dampingFactor=0.08;
+
+sc.add(new THREE.HemisphereLight(0xffffff,0x665c52,.85));
+const sun=new THREE.DirectionalLight(0xfff5e8,.6);
+sun.position.set(2400,5200,3400);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-5500,right:5500,top:5500,bottom:-5500,near:100,far:16000});
+sun.shadow.camera.updateProjectionMatrix();
+sc.add(sun);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(22000,22000),new THREE.ShadowMaterial({opacity:.18}));
+floor.rotation.x=-PI/2;floor.position.y=-0.5;floor.receiveShadow=true;sc.add(floor);
+
+const cv=document.createElement('canvas');cv.width=cv.height=256;
+const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);
+for(let i=0;i<70;i++){
+  g.strokeStyle=`rgba(120,70,25,${.05+Math.random()*.2})`;
+  g.lineWidth=1+Math.random()*2;
+  const y=Math.random()*256;
+  g.beginPath();g.moveTo(0,y);g.bezierCurveTo(80,y+6,170,y-6,256,y);g.stroke();
+}
+const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+
+function uv(geo){
+  geo.computeBoundingBox();
+  const s=geo.boundingBox.getSize(new THREE.Vector3()).toArray(),L=s.indexOf(Math.max(...s)),p=geo.attributes.position,n=geo.attributes.normal,u=[];
+  for(let i=0;i<p.count;i++){
+    const a=[p.getX(i),p.getY(i),p.getZ(i)],m=[n.getX(i),n.getY(i),n.getZ(i)].map(Math.abs),f=m.indexOf(Math.max(...m)),o=[0,1,2].filter(k=>k!==f&&k!==L);
+    f===L?u.push(a[o[0]]/60,a[o[1]]/60):u.push(a[L]/300,a[o[0]]/70);
+  }
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));
+}
+
+const tones=[0xe2b77c,0xcf9a5f,0xedc993,0xbd8650];
+const edgeMat=new THREE.LineBasicMaterial({color:0x4a2c12});
+const prism=(pts,th=41)=>new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))),{depth:th,bevelEnabled:false}).translate(0,0,-th/2);
+const zy=pts=>prism(pts).rotateY(-PI/2);
+const brace=(u,y,su,sy,L=250)=>{const a=L/Math.SQRT2,b=a-41*Math.SQRT2;return[[u,y+sy*a],[u+su*a,y],[u+su*b,y],[u,y+sy*b]]};
+
+function piece(G,geo,toneIdx=0){
+  uv(geo);
+  const mat=new THREE.MeshStandardMaterial({map:tex,color:tones[toneIdx%4],roughness:.75,emissive:new THREE.Color(0x000000),emissiveIntensity:0});
+  const m=new THREE.Mesh(geo,mat);
+  m.castShadow=m.receiveShadow=true;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),edgeMat));
+  G.add(m);
+  return m;
+}
+const bx=(G,w,h,d,x,y,z,t=0)=>piece(G,new THREE.BoxGeometry(w,h,d).translate(x,y,z),t);
+
+function palBoxes(W,D,Len=1200){
+  const top=D<W?Array(4).fill(95):Array(7).fill(95);
+  const gap=(D-top.reduce((a,b)=>a+b,0))/(top.length-1),o=[];let z=-D/2;
+  top.forEach(w=>{o.push([Len,22,w,0,61,z+w/2]);z+=w+gap});
+  const zs=D<W?[-D/2+50,D/2-50]:[-D/2+50,0,D/2-50];
+  zs.forEach(q=>{o.push([Len,22,100,0,-61,q]);[-1,0,1].forEach(i=>o.push([100,78,100,i*(Len/2-50),-11,q]))});
+  [-1,0,1].forEach(i=>o.push([145,22,D,i*(Len/2-72),39,0]));
+  return o;
+}
+
+const MODELS=[
+  {file:'portamaceteros.html',name:'Portamaceteros',cat:'liston2',catLabel:'Listón 2×2 · 282×282×400 mm',build(G){
+    for(const y of[100,260]){
+      piece(G,prism([[-100,-H],[100,-H],[100,H],[H,H],[H,0],[-H,0],[-H,H],[-100,H]]).translate(0,y,0),1);
+      piece(G,zy([[-100,-H],[-H,-H],[-H,0],[H,0],[H,-H],[100,-H],[100,H],[-100,H]]).translate(0,y,0),1);
+    }
+    for(const s of pm){bx(G,41,400,41,s*120.5,200,0,0);bx(G,41,400,41,0,200,s*120.5,0);}
+  }},
+  {file:'elevador.html',name:'Elevador de monitor',cat:'liston2',catLabel:'Listón 2×2 · 600×246×123 mm',build(G){
+    for(let i=0;i<6;i++)bx(G,600,41,41,0,102.5,-102.5+i*41,0);
+    for(const s of pm)for(const y of[H,61.5])bx(G,41,41,200,s*279.5,y,0,1);
+  }},
+  {file:'comedero.html',name:'Comedero elevado',cat:'liston2',catLabel:'Listón 2×2 · 480×302×241 mm',build(G){
+    for(const s of pm){
+      bx(G,480,41,41,0,220.5,s*130.5,
