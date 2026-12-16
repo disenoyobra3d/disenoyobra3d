@@ -9,23 +9,25 @@
 :root{--bg:#1b2226;--card:#242d33;--ink:#e8ecee;--mute:#9eacb4;--blue:#6db3e0;--line:#3a464e;color-scheme:dark;box-sizing:border-box}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Barlow',system-ui,sans-serif;overflow:hidden}
-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:thin}
+body{display:flex;flex-direction:column;height:100dvh}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:thin;flex-shrink:0}
 nav a,nav button{font:500 14px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 12px;white-space:nowrap;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 nav a:hover,nav button:hover{border-color:var(--blue);color:var(--blue)}
 nav button.on{background:var(--blue);border-color:var(--blue);color:#141a1d;font-weight:600}
-.subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(36,45,51,.75);border-bottom:1px solid var(--line);overflow-x:auto}
-.cats{display:flex;gap:6px}
+.subbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px 12px;background:rgba(36,45,51,.85);border-bottom:1px solid var(--line);flex-shrink:0}
+.cats{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
 .cats button{font:500 12px 'Barlow',sans-serif;background:var(--bg);color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:4px 9px;white-space:nowrap;cursor:pointer}
 .cats button.on{background:rgba(109,179,224,.16);border-color:var(--blue);color:var(--blue);font-weight:600}
-.hint{font-size:12px;color:var(--mute);white-space:nowrap}
-#stage{position:relative;width:100%;height:calc(100vh - 86px);touch-action:none;cursor:grab}
+.hint{font-size:12px;color:var(--mute);line-height:1.3}
+#stage{position:relative;width:100%;flex:1;min-height:0;touch-action:none;cursor:grab}
 #stage.hover{cursor:pointer}
-canvas{display:block}
+canvas{display:block;width:100%;height:100%}
 #tooltip{position:fixed;pointer-events:none;background:rgba(36,45,51,.96);border:1px solid var(--blue);border-radius:6px;padding:8px 12px;display:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #tooltip strong{display:block;font:600 16px 'Barlow Condensed',sans-serif;color:var(--ink)}
 #tooltip span{display:block;font-size:12px;color:var(--blue);margin-top:2px}
 #tooltip small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
-#drawer-btn{position:absolute;right:14px;bottom:14px;font:600 13px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer;z-index:10}
+#drawer-btn{position:absolute;right:14px;bottom:14px;font:600 13px 'Barlow',sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #drawer-btn:hover{border-color:var(--blue);color:var(--blue)}
 #drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,92vw);background:rgba(36,45,51,.97);border-left:1px solid var(--line);padding:12px 14px 24px;overflow-y:auto;transform:translateX(100%);transition:transform .22s ease;z-index:15}
 #drawer.open{transform:translateX(0)}
@@ -78,21 +80,21 @@ R.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.prepend(R.domElement);
 
 const sc=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(35,1,10,50000);
+const cam=new THREE.PerspectiveCamera(35,1,10,60000);
 const ctl=new THREE.OrbitControls(cam,R.domElement);
 ctl.enableDamping=true;ctl.dampingFactor=0.08;
 
 sc.add(new THREE.HemisphereLight(0xffffff,0x665c52,.85));
 const sun=new THREE.DirectionalLight(0xfff5e8,.6);
-sun.position.set(1800,4200,2600);
+sun.position.set(2400,5200,3400);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-3600,right:3600,top:3600,bottom:-3600,near:100,far:12000});
+Object.assign(sun.shadow.camera,{left:-5500,right:5500,top:5500,bottom:-5500,near:100,far:16000});
 sun.shadow.camera.updateProjectionMatrix();
 sc.add(sun);
 
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000),new THREE.ShadowMaterial({opacity:.18}));
-floor.rotation.x=-PI/2;floor.position.y=-1;floor.receiveShadow=true;sc.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(22000,22000),new THREE.ShadowMaterial({opacity:.18}));
+floor.rotation.x=-PI/2;floor.position.y=-0.5;floor.receiveShadow=true;sc.add(floor);
 
 const cv=document.createElement('canvas');cv.width=cv.height=256;
 const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);
@@ -142,31 +144,31 @@ function palBoxes(W,D,Len=1200){
 }
 
 const MODELS=[
-  {file:'portamaceteros.html',name:'Portamaceteros',cat:'liston2',catLabel:'Listón 2×2 · 282×282×400 mm',pos:[-1500,0,-900],build(G){
+  {file:'portamaceteros.html',name:'Portamaceteros',cat:'liston2',catLabel:'Listón 2×2 · 282×282×400 mm',build(G){
     for(const y of[100,260]){
       piece(G,prism([[-100,-H],[100,-H],[100,H],[H,H],[H,0],[-H,0],[-H,H],[-100,H]]).translate(0,y,0),1);
       piece(G,zy([[-100,-H],[-H,-H],[-H,0],[H,0],[H,-H],[100,-H],[100,H],[-100,H]]).translate(0,y,0),1);
     }
     for(const s of pm){bx(G,41,400,41,s*120.5,200,0,0);bx(G,41,400,41,0,200,s*120.5,0);}
   }},
-  {file:'elevador.html',name:'Elevador de monitor',cat:'liston2',catLabel:'Listón 2×2 · 600×246×123 mm',pos:[-950,0,-900],build(G){
+  {file:'elevador.html',name:'Elevador de monitor',cat:'liston2',catLabel:'Listón 2×2 · 600×246×123 mm',build(G){
     for(let i=0;i<6;i++)bx(G,600,41,41,0,102.5,-102.5+i*41,0);
     for(const s of pm)for(const y of[H,61.5])bx(G,41,41,200,s*279.5,y,0,1);
   }},
-  {file:'comedero.html',name:'Comedero elevado',cat:'liston2',catLabel:'Listón 2×2 · 480×302×241 mm',pos:[-300,0,-900],build(G){
+  {file:'comedero.html',name:'Comedero elevado',cat:'liston2',catLabel:'Listón 2×2 · 480×302×241 mm',build(G){
     for(const s of pm){
       bx(G,480,41,41,0,220.5,s*130.5,0);bx(G,41,41,220,s*219.5,220.5,0,1);bx(G,41,41,220,s*H,220.5,0,1);
       for(const t of pm)bx(G,41,200,41,s*219.5,100,t*130.5,2);
     }
   }},
-  {file:'banqueta.html',name:'Banqueta baja',cat:'liston2',catLabel:'Listón 2×2 · 600×287×441 mm',pos:[350,0,-900],build(G){
+  {file:'banqueta.html',name:'Banqueta baja',cat:'liston2',catLabel:'Listón 2×2 · 600×287×441 mm',build(G){
     for(let i=0;i<7;i++)bx(G,600,41,41,0,420.5,-123+i*41,0);
     for(const s of pm){
       bx(G,480,41,41,0,379.5,s*38.5,2);bx(G,41,41,200,s*178.5,120,0,3);
       for(const t of pm)bx(G,41,400,41,s*219.5,200,t*79.5,1);
     }
   }},
-  {file:'escalera.html',name:'Escalera toallero',cat:'liston2',catLabel:'Listón 2×2 · 562×280×1180 mm',pos:[-1500,0,-150],build(G){
+  {file:'escalera.html',name:'Escalera toallero',cat:'liston2',catLabel:'Listón 2×2 · 562×280×1180 mm',build(G){
     const t=Math.tan(TH),tilt=g=>g.rotateX(TH);
     for(const s of pm){
       const x=s*260.5;
@@ -176,20 +178,20 @@ const MODELS=[
     }
     for(const y of[150,390,810,1050])piece(G,tilt(new THREE.BoxGeometry(480,41,41).translate(0,y,0)),1);
   }},
-  {file:'botellero.html',name:'Botellero apilable',cat:'liston2',catLabel:'Listón 2×2 · 382×220×162 mm',pos:[-950,0,-150],build(G){
+  {file:'botellero.html',name:'Botellero apilable',cat:'liston2',catLabel:'Listón 2×2 · 382×220×162 mm',build(G){
     const rail=(w,d,y,z,tn)=>{const p=[[-150,0],[150,0],[150,41],...[95,0,-95].flatMap(m=>[[m+w/2,41],[m,41-d],[m-w/2,41]]),[-150,41]];piece(G,prism(p).translate(0,y,z),tn)};
     for(const y of[0,121]){rail(70,22,y,-90,0);rail(38,18,y,90,1);for(const s of pm)bx(G,41,41,220,s*170.5,y+H,0,2);}
     for(const s of pm)for(const t of pm)bx(G,41,80,41,s*170.5,81,t*90,3);
   }},
-  {file:'farol.html',name:'Farol',cat:'liston2',catLabel:'Listón 2×2 · 282×282×400 mm',pos:[-300,0,-150],build(G){
+  {file:'farol.html',name:'Farol',cat:'liston2',catLabel:'Listón 2×2 · 282×282×400 mm',build(G){
     for(const s of pm)for(const t of pm)bx(G,41,400,41,s*120.5,200,t*120.5,0);
     for(const y of[H,379.5])for(const s of pm){bx(G,200,41,41,0,y,s*120.5,1);bx(G,41,41,200,s*120.5,y,0,1);}
   }},
-  {file:'organizador.html',name:'Organizador',cat:'liston2',catLabel:'Listón 2×2 · 164×82×250 mm',pos:[350,0,-150],build(G){
+  {file:'organizador.html',name:'Organizador',cat:'liston2',catLabel:'Listón 2×2 · 164×82×250 mm',build(G){
     [['A',250],['A',250],['B',200],['B',200]].forEach(([c,hh],i)=>bx(G,41,hh,41,-61.5+i*41,hh/2,-H,i<2?0:1));
     for(const i of[0,1]){const x=-61.5+i*41;piece(G,zy([[-H,0],[H,0],[H,100],[7,100],[1,78],[-13,78],[-7,100],[-H,100]]).translate(x,0,H),3);bx(G,41,150,41,x+82,75,H,2);}
   }},
-  {file:'estanteria.html',name:'Estantería apilable',cat:'liston60',catLabel:'Listón 60 cm · 600×300×1200 mm',pos:[1050,0,-900],build(G){
+  {file:'estanteria.html',name:'Estantería apilable',cat:'liston60',catLabel:'Listón 60 cm · 600×300×1200 mm',build(G){
     for(let m=0;m<2;m++){
       const y=m*600;
       for(const s of pm){
@@ -201,162 +203,11 @@ const MODELS=[
       for(const q of pm)bx(G,518,41,41,0,y+579.5,q*129.5,3);
     }
   }},
-  {file:'banca_zapatero.html',name:'Banca zapatero',cat:'liston60',catLabel:'Listón 60 cm · 900×328×451 mm',pos:[1850,0,-900],build(G){
+  {file:'banca_zapatero.html',name:'Banca zapatero',cat:'liston60',catLabel:'Listón 60 cm · 900×328×451 mm',build(G){
     for(let i=0;i<8;i++){const z=-143.5+i*41;for(const[l,x]of i%2?[[300,-300],[600,150]]:[[600,-150],[300,300]])bx(G,l,41,41,x,430.5,z,0);}
     for(const x of[-429.5,0,429.5]){for(const q of pm)bx(G,41,410,41,x,205,q*143.5,1);for(const y of[140.5,389.5])bx(G,41,41,246,x,y,0,2);}
     for(const s of pm)for(const z of[-91.5,-30.5,30.5,91.5])bx(G,388,41,41,s*214.75,140.5,z,3);
   }},
-  {file:'mesa_waterfall.html',name:'Mesa waterfall',cat:'liston60',catLabel:'Listón 60 cm · 600×590×451 mm',pos:[1050,0,-150],build(G){
+  {file:'mesa_waterfall.html',name:'Mesa waterfall',cat:'liston60',catLabel:'Listón 60 cm · 600×590×451 mm',build(G){
     for(let i=0;i<10;i++){const z=-274.5+i*61;bx(G,600,41,41,0,430.5,z,0);for(const s of pm)bx(G,41,410,41,s*279.5,205,z,1);}
-    for(const s of pm){bx(G,41,41,590,s*238.5,H,0,2);bx(G,41,41,590,s*238.5,389.5,0,3);}
-  }},
-  {file:'perchero.html',name:'Perchero burro',cat:'liston60',catLabel:'Listón 60 cm · 600×450×1500 mm',pos:[1850,0,-150],build(G){
-    for(const s of pm){
-      const x=s*279.5;
-      bx(G,41,1418,41,x,750,0,0);bx(G,41,41,450,x,H,0,1);
-      for(const q of pm)piece(G,zy(brace(q*H,41,q,1)).translate(x,0,0),2);
-      piece(G,prism(brace(s*259,1459,-s,-1,200)),2);bx(G,41,41,285,s*238.5,179.5,0,3);
-    }
-    for(const z of[-122,-61,61,122])bx(G,600,41,41,0,220.5,z,2);
-    bx(G,518,41,41,0,220.5,0,2);bx(G,600,41,41,0,1479.5,0,0);
-  }},
-  {file:'palet_sofa.html',name:'Sofá modular lounge',cat:'palets',catLabel:'Palets 3D · 1200×1000×790 mm',pos:[-1400,0,850],build(G){
-    const addU=(boxes,pos,rot)=>{const q=new THREE.Group();q.position.set(...pos);if(rot)q.rotation.set(...rot);boxes.forEach(b=>bx(q,...b,0));G.add(q)};
-    addU(palBoxes(1000,1000),[0,72,0]);addU(palBoxes(1000,1000),[0,216,0]);addU(palBoxes(1000,500),[0,548,-245],[PI*75/180,0,0]);
-    [-1,1].forEach(s=>{bx(G,95,22,1000,s*552.5,499,0,2);bx(G,22,95,1000,s*589,440.5,0,2);});
-  }},
-  {file:'palet_mesa.html',name:'Mesa de centro palets',cat:'palets',catLabel:'Palets 3D · 1200×1000×444 mm',pos:[-150,0,850],build(G){
-    const q=new THREE.Group();q.position.set(0,372,0);palBoxes(1000,1000).forEach(b=>bx(q,...b,0));G.add(q);
-    [-1,1].forEach(x=>[-1,1].forEach(z=>bx(G,95,220,66,x*520,190,z*420,2)));
-    [-1,1].forEach(x=>bx(G,95,22,840,x*440,128,0,2));
-    for(let i=0;i<6;i++)bx(G,1040,22,95,0,150,-320+i*128,2);
-  }},
-  {file:'palet_cama.html',name:'Base cama 2 plazas',cat:'palets',catLabel:'Palets 3D · 2000×2472×622 mm',pos:[1350,0,850],scale:0.78,build(G){
-    [-1,1].forEach(x=>[-1,1].forEach(z=>{const q=new THREE.Group();q.position.set(x*500,72,z*600);q.rotation.set(0,PI/2,0);palBoxes(1000,1000).forEach(b=>bx(q,...b,0));G.add(q);}));
-    [-1,1].forEach(x=>{const q=new THREE.Group();q.position.set(x*500,300,-1272);q.rotation.set(PI/2,PI/2,0);palBoxes(1000,1000,600).forEach(b=>bx(q,...b,0));G.add(q);bx(G,1000,22,95,x*500,611,-1247.5,2);});
-  }},
-  {file:'palet_huerta.html',name:'Huerta vertical',cat:'palets',catLabel:'Palets 3D · 1200×360×1000 mm',pos:[-1400,0,1850],build(G){
-    const q=new THREE.Group();q.position.set(0,500,0);q.rotation.set(PI/2,0,0);palBoxes(1000,1000).forEach(b=>bx(q,...b,0));G.add(q);
-    for(let i=0;i<3;i++){const y=40+i*422,cnt=3-i,d=cnt*95;for(let j=0;j<cnt;j++)bx(G,1200,22,95,0,y,72+47.5+j*95,2);bx(G,1200,95,22,0,y+58.5,83+d,2);}
-  }},
-  {file:'mueble_cocina.html',name:'Mueble base cocina 3D',cat:'cocina',catLabel:'Melamina 18 mm · 900×580×870 mm',pos:[-150,0,1850],build(G){
-    bx(G,864,18,539,0,109,-17.5,1);bx(G,864,100,18,0,50,211,1);
-    [-1,1].forEach(s=>bx(G,18,840,539,s*441,420,-17.5,0));
-    bx(G,864,18,100,0,831,202,1);bx(G,864,18,100,0,831,-237,1);
-    [-1,1].forEach(s=>bx(G,447,736,18,s*224.5,470,261,2));
-    bx(G,900,30,580,0,855,0,3);
-  }}
-];
-
-const topnav=document.getElementById('topnav');
-const drList=document.getElementById('dr-list');
-const groups=[];
-
-MODELS.forEach((m,idx)=>{
-  const a=document.createElement('a');
-  a.href=m.file;a.textContent=m.name;a.dataset.cat=m.cat;
-  topnav.appendChild(a);
-
-  const da=document.createElement('a');
-  da.className='dr-item';da.href=m.file;
-  da.innerHTML=`<div><strong>${idx+1}. ${m.name}</strong><small>${m.catLabel}</small></div><span class="dr-arrow">→</span>`;
-  drList.appendChild(da);
-
-  const G=new THREE.Group();
-  m.build(G);
-  if(m.scale)G.scale.setScalar(m.scale);
-  G.position.set(...m.pos);
-  G.userData=m;
-  sc.add(G);
-  groups.push(G);
-});
-
-function fitGallery(cat='all'){
-  const box=new THREE.Box3();
-  groups.forEach(G=>{
-    const vis=cat==='all'||G.userData.cat===cat;
-    G.visible=vis;
-    if(vis)box.expandByObject(G);
-  });
-  const c=box.getCenter(new THREE.Vector3()),r=box.getSize(new THREE.Vector3()).length()/2;
-  const d=r/Math.sin(cam.fov*Math.PI/360)/Math.min(1,cam.aspect)*0.96;
-  ctl.target.copy(c);
-  cam.position.copy(c).add(V([.55,.48,.85]).normalize().multiplyScalar(d));
-  ctl.update();
-}
-
-document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{
-  const cat=b.dataset.cat;
-  document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('#topnav a').forEach(a=>{
-    a.style.display=(cat==='all'||a.dataset.cat===cat)?'inline-flex':'none';
-  });
-  fitGallery(cat);
-});
-document.getElementById('btn-gal').onclick=()=>{
-  document.querySelector('#cats button[data-cat="all"]').click();
-};
-
-const drawer=document.getElementById('drawer');
-document.getElementById('drawer-btn').onclick=()=>drawer.classList.toggle('open');
-document.getElementById('dr-close').onclick=()=>drawer.classList.remove('open');
-
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
-const tooltip=document.getElementById('tooltip'),ttName=document.getElementById('tt-name'),ttCat=document.getElementById('tt-cat');
-let hovered=null,downPos=null;
-
-function getHovered(e){
-  const rect=R.domElement.getBoundingClientRect();
-  ptr.x=((e.clientX-rect.left)/rect.width)*2-1;
-  ptr.y=-((e.clientY-rect.top)/rect.height)*2+1;
-  ray.setFromCamera(ptr,cam);
-  const visibleGroups=groups.filter(g=>g.visible);
-  const hits=ray.intersectObjects(visibleGroups,true);
-  if(!hits.length)return null;
-  let obj=hits[0].object;
-  while(obj && !obj.userData?.file)obj=obj.parent;
-  return obj;
-}
-
-stage.addEventListener('pointerdown',e=>{downPos=[e.clientX,e.clientY]});
-stage.addEventListener('pointermove',e=>{
-  const hit=getHovered(e);
-  if(hovered!==hit){
-    if(hovered)hovered.traverse(c=>{if(c.material?.emissive)c.material.emissive.setHex(0x000000)});
-    hovered=hit;
-    if(hovered){
-      hovered.traverse(c=>{if(c.material?.emissive){c.material.emissive.setHex(0x1f5f8b);c.material.emissiveIntensity=0.55}});
-      stage.classList.add('hover');
-      ttName.textContent=hovered.userData.name;
-      ttCat.textContent=hovered.userData.catLabel;
-      tooltip.style.display='block';
-    }else{
-      stage.classList.remove('hover');
-      tooltip.style.display='none';
-    }
-  }
-  if(hovered){
-    tooltip.style.left=Math.min(window.innerWidth-230,e.clientX+14)+'px';
-    tooltip.style.top=Math.max(10,e.clientY-58)+'px';
-  }
-});
-stage.addEventListener('pointerup',e=>{
-  if(!downPos)return;
-  const dist=Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1]);
-  downPos=null;
-  if(dist<6){
-    const hit=getHovered(e);
-    if(hit?.userData?.file)window.location.href=hit.userData.file;
-  }
-});
-
-function size(){
-  const w=stage.clientWidth||360,h=stage.clientHeight||500;
-  R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
-}
-new ResizeObserver(size).observe(stage);
-size();fitGallery('all');
-(function loop(){requestAnimationFrame(loop);ctl.update();R.render(sc,cam)})();
-</script>
-</body>
-</html>
+    for(const s of pm
